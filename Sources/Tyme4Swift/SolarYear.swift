@@ -1,7 +1,7 @@
 import Foundation
 
 /// 公历年
-public class SolarYear: YearUnit {
+public class SolarYear: AbstractYear {
 
     required override init(_ year: Int) throws {
         try Self.validate(year)
@@ -61,7 +61,7 @@ public class SolarYear: YearUnit {
     /// 月份列表
     public var months: [SolarMonth] {
         var l: [SolarMonth] = [SolarMonth]()
-        for i: Int in (1..<13) {
+        for i: Int in 1 ..< 13 {
             l.append(try! SolarMonth.fromYm(year, i))
         }
         return l

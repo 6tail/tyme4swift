@@ -55,7 +55,6 @@ public class SixtyCycleMonth: AbstractTyme {
 
     /// 太岁方位
     public var jupiterDirection: Direction {
-        let n: Int = [ 7, -1, 1, 3 ][month.earthBranch.next(-2).index % 4]
-        return n == -1 ? month.heavenStem.direction : Direction.fromIndex(n)
+        Direction.monthJupiter(month)
     }
 }

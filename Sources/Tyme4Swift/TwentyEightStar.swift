@@ -15,7 +15,11 @@ public class TwentyEightStar: LoopTyme {
     public class func fromName(_ name: String) throws -> Self {
         try Self(name: name)
     }
-    
+
+    public class func fromDay(_ day: SixtyCycle, _ week: Week) -> TwentyEightStar {
+        TwentyEightStar.fromIndex(10 + 8 * week.index - 7 * day.earthBranch.index)
+    }
+
     public override func next(_ n: Int) -> Self {
         Self.fromIndex(nextIndex(n))
     }

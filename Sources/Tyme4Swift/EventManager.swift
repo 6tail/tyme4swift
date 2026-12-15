@@ -6,18 +6,47 @@ public class EventManager {
     public static var DATA: String = ""
 
     static func formatRegex(_ name: String) -> String {
-        return "(@[0-9A-Za-z_]{8})(\(name))"
+        return "(@[0-9A-Za-z_]{8})(\(name))(?=@|$)"
     }
 
     public static func remove(_ name: String) {
-        guard let regex: NSRegularExpression = try? NSRegularExpression(pattern: formatRegex(name)) else { return }
-        DATA = regex.stringByReplacingMatches(in: DATA, options: [], range: NSRange(location: 0, length: DATA.utf16.count), withTemplate: "")
+        guard let regex: NSRegularExpression = try? NSRegularExpression(pattern: formatRegex(NSRegularExpression.escapedPattern(for: name))) else { return }
+        let s: NSString = DATA as NSString
+        var r: String = ""
+        var last: Int = 0
+        regex.enumerateMatches(in: DATA, options: [], range: NSRange(location: 0, length: s.length)) { match, _, _ in
+            if let match = match {
+                let end: Int = match.range.location + match.range.length
+                if end == s.length || s.substring(with: NSRange(location: end, length: 1)) == "@" {
+                    r += s.substring(with: NSRange(location: last, length: match.range.location - last))
+                    last = end
+                }
+            }
+        }
+        r += s.substring(from: last)
+        DATA = r
     }
 
     private static func saveOrUpdate(_ name: String, _ data: String) {
-        guard let regex: NSRegularExpression = try? NSRegularExpression(pattern: formatRegex(name)) else { return }
-        if regex.firstMatch(in: DATA, range: NSRange(location: 0, length: DATA.utf16.count)) != nil {
-            DATA = regex.stringByReplacingMatches(in: DATA, options: [], range: NSRange(location: 0, length: DATA.utf16.count), withTemplate: data)
+        guard let regex: NSRegularExpression = try? NSRegularExpression(pattern: formatRegex(NSRegularExpression.escapedPattern(for: name))) else { return }
+        let s: NSString = DATA as NSString
+        var r: String = ""
+        var last: Int = 0
+        var found: Bool = false
+        regex.enumerateMatches(in: DATA, options: [], range: NSRange(location: 0, length: s.length)) { match, _, _ in
+            if let match = match {
+                let end: Int = match.range.location + match.range.length
+                if end == s.length || s.substring(with: NSRange(location: end, length: 1)) == "@" {
+                    r += s.substring(with: NSRange(location: last, length: match.range.location - last))
+                    r += data
+                    last = end
+                    found = true
+                }
+            }
+        }
+        if found {
+            r += s.substring(from: last)
+            DATA = r
         } else {
             DATA += data
         }

@@ -1,7 +1,7 @@
 import Foundation
 
 /// 回历年
-public class HijriYear: YearUnit {
+public class HijriYear: AbstractYear {
 
     required override init(_ year: Int) throws {
         try Self.validate(year)
@@ -38,7 +38,7 @@ public class HijriYear: YearUnit {
     /// 月份列表
     public var months: [HijriMonth] {
         var l: [HijriMonth] = [HijriMonth]()
-        for i: Int in (1..<13) {
+        for i: Int in 1 ..< 13 {
             l.append(try! HijriMonth.fromYm(year, i))
         }
         return l

@@ -50,10 +50,22 @@ public class JulianDay: AbstractTyme {
     }
     
     public func getSolarDay() -> SolarDay {
-        getSolarTime().solarDay
+        let u: SecondUnit = getSecondUnit(false)
+        return try! SolarDay.fromYmd(u.year, u.month, u.day)
     }
     
     public func getSolarTime() -> SolarTime {
+        let u: SecondUnit = getSecondUnit(true)
+        let y: Int = u.year
+        let m: Int = u.month
+        let d: Int = u.day
+        let hour: Int = u.hour
+        let minute: Int = u.minute
+        let second: Int = u.second
+        return second < 60 ? try! SolarTime.fromYmdHms(y, m, d, hour, minute, second) : try! SolarTime.fromYmdHms(y, m, d, hour, minute, second - 60).next(60)
+    }
+    
+    private func getSecondUnit(_ withTime: Bool) -> SecondUnit {
         var d: Int = Int(day + 0.5)
         var f: Double = Double(day) + 0.5 - Double(d)
 
@@ -73,16 +85,21 @@ public class JulianDay: AbstractTyme {
         }
         m -= 1
         y -= 4715
-        f *= 24.0
-        let hour: Int = Int(f)
+        var hour: Int = 0
+        var minute: Int = 0
+        var second: Int = 0
+        if withTime {
+            f *= 24.0
+            hour = Int(f)
 
-        f -= Double(hour)
-        f *= 60.0
-        let minute: Int = Int(f)
+            f -= Double(hour)
+            f *= 60.0
+            minute = Int(f)
 
-        f -= Double(minute)
-        f *= 60.0
-        let second: Int = Int(round(f))
-        return second < 60 ? try! SolarTime.fromYmdHms(y, m, d, hour, minute, second) : try! SolarTime.fromYmdHms(y, m, d, hour, minute, second - 60).next(60)
+            f -= Double(minute)
+            f *= 60.0
+            second = Int(round(f))
+        }
+        return try! SecondUnit(y, m, d, hour, minute, second)
     }
 }

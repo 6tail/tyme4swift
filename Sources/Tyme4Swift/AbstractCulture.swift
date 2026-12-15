@@ -6,6 +6,10 @@ public class AbstractCulture: NSObject, Culture {
         getName()
     }
 
+    public override var hash: Int {
+        description.hashValue
+    }
+
     func getName() -> String {
         fatalError("not implement")
     }

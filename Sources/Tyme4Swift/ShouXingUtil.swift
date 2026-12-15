@@ -599,12 +599,44 @@ public class ShouXingUtil {
         return d
     }
 
+    private static let CACHE_LOCK: NSLock = NSLock()
+    private static var QI_CACHE: [(Double, Double)] = []
+    private static var SHUO_CACHE: [(Double, Double)] = []
+
+    private class func findCache(_ cache: inout [(Double, Double)], _ jd: Double) -> Double? {
+        CACHE_LOCK.lock()
+        defer { CACHE_LOCK.unlock() }
+        for item in cache where item.0 == jd {
+            return item.1
+        }
+        return nil
+    }
+
+    private class func putCache(_ cache: inout [(Double, Double)], _ jd: Double, _ value: Double) {
+        CACHE_LOCK.lock()
+        if cache.count >= 13 {
+            cache.removeFirst()
+        }
+        cache.append((jd, value))
+        CACHE_LOCK.unlock()
+    }
+
     public class func calcShuo(_ jd: Double) -> Double {
-        calc(isQi: false, jd: jd, kb: SHUO_KB, pc: 14, fkb: SB)
+        if let v = findCache(&SHUO_CACHE, jd) {
+            return v
+        }
+        let v: Double = calc(isQi: false, jd: jd, kb: SHUO_KB, pc: 14, fkb: SB)
+        putCache(&SHUO_CACHE, jd, v)
+        return v
     }
 
     public class func calcQi(_ jd: Double) -> Double {
-        calc(isQi: true, jd: jd, kb: QI_KB, pc: 7, fkb: QB)
+        if let v = findCache(&QI_CACHE, jd) {
+            return v
+        }
+        let v: Double = calc(isQi: true, jd: jd, kb: QI_KB, pc: 7, fkb: QB)
+        putCache(&QI_CACHE, jd, v)
+        return v
     }
 
     public class func qiAccurate(w: Double) -> Double {

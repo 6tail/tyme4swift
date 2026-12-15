@@ -29,7 +29,25 @@ public class LunarMonth: MonthUnit {
         try Self(year, month)
     }
     
+    private static let NEW_MOON_LOCK: NSLock = NSLock()
+    private static var NEW_MOON_CACHE: [Int: [Double]] = [:]
+
     func getNewMoon() -> Double {
+        Self.NEW_MOON_LOCK.lock()
+        defer { Self.NEW_MOON_LOCK.unlock() }
+        let m: Int = indexInYear
+        if let months: [Double] = Self.NEW_MOON_CACHE[year], !months[m].isNaN {
+            return months[m]
+        }
+        let v: Double = calcNewMoon()
+        if Self.NEW_MOON_CACHE[year] == nil {
+            Self.NEW_MOON_CACHE[year] = [Double](repeating: Double.nan, count: 13)
+        }
+        Self.NEW_MOON_CACHE[year]![m] = v
+        return v
+    }
+
+    func calcNewMoon() -> Double {
         // 冬至
         let dongZhiJd: Double = SolarTerm.fromIndex(year, 0).cursoryJulianDay
 
@@ -71,8 +89,13 @@ public class LunarMonth: MonthUnit {
     }
 
     /// 月，当月为闰月时，返回负数
-    public var monthWithLeap: Int {
+    public var monthValue: Int {
         isLeap ? -month : month
+    }
+
+    @available(*, deprecated, renamed: "monthValue")
+    public var monthWithLeap: Int {
+        monthValue
     }
 
     public override func getName() -> String {
@@ -85,7 +108,7 @@ public class LunarMonth: MonthUnit {
     
     public override func next(_ n: Int) throws -> Self {
         if n == 0 {
-            return try! Self.fromYm(year, monthWithLeap)
+            return try! Self.fromYm(year, monthValue)
         }
 
         var m: Int = indexInYear + 1 + n
@@ -124,7 +147,7 @@ public class LunarMonth: MonthUnit {
     
     /// 初一的农历日
     public var firstDay: LunarDay {
-        try! LunarDay.fromYmd(year, monthWithLeap, 1)
+        try! LunarDay.fromYmd(year, monthValue, 1)
     }
 
     /// 农历季节
@@ -143,13 +166,13 @@ public class LunarMonth: MonthUnit {
     public var days: [LunarDay] {
         var l: [LunarDay] = [LunarDay]()
         for i: Int in (1...dayCount) {
-            l.append(try! LunarDay.fromYmd(year, monthWithLeap, i))
+            l.append(try! LunarDay.fromYmd(year, monthValue, i))
         }
         return l
     }
 
     public func getWeekCount(_ start: Int) -> Int {
-        Int(ceil(Double(indexOf(firstJulianDay.week.index - start, 7) + dayCount) / 7.0))
+        (indexOf(firstJulianDay.week.index - start, 7) + dayCount + 6) / 7
     }
     
     /// 本月的农历周列表
@@ -157,7 +180,7 @@ public class LunarMonth: MonthUnit {
         var l: [LunarWeek] = [LunarWeek]()
         let size: Int = getWeekCount(start)
         for i: Int in (1..<size) {
-            l.append(try! LunarWeek.fromYm(year, monthWithLeap, i, start))
+            l.append(try! LunarWeek.fromYm(year, monthValue, i, start))
         }
         return l
     }
@@ -178,8 +201,7 @@ public class LunarMonth: MonthUnit {
 
     /// 太岁方位
     public var jupiterDirection: Direction {
-        let n: Int = [7, -1, 1, 3 ][sixtyCycle.earthBranch.next(-2).index % 4]
-        return n != -1 ? Direction.fromIndex(n) : sixtyCycle.heavenStem.direction
+        Direction.monthJupiter(sixtyCycle)
     }
 
     /// 小六壬

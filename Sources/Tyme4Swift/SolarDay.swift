@@ -107,7 +107,7 @@ public class SolarDay: DayUnit {
             m = try! m.next(-1)
             days += m.dayCount
         }
-        return try! LunarDay.fromYmd(m.year, m.monthWithLeap, days + 1)
+        return try! LunarDay.fromYmd(m.year, m.monthValue, days + 1)
     }
 
     /// 干支日
@@ -118,7 +118,7 @@ public class SolarDay: DayUnit {
     /// 月相第几天
     public var phaseDay: PhaseDay {
         let month: LunarMonth = try! getLunarDay().lunarMonth.next(1)
-        var p: Phase = try! Phase.fromIndex(month.year, month.monthWithLeap, 0)
+        var p: Phase = try! Phase.fromIndex(month.year, month.monthValue, 0)
         var d: SolarDay = p.solarDay
         while d.isAfter(self) {
             p = try! p.next(-1)

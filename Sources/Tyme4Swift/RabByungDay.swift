@@ -2,10 +2,6 @@ import Foundation
 
 /// 藏历日
 public class RabByungDay: DayUnit {
-    static let NAMES = [
-        "初一", "初二", "初三", "初四", "初五", "初六", "初七", "初八", "初九", "初十", "十一", "十二", "十三", "十四", "十五", "十六", "十七", "十八", "十九", "二十", "廿一", "廿二", "廿三", "廿四", "廿五", "廿六", "廿七", "廿八", "廿九", "三十",
-    ]
-
     let isLeap: Bool
     
     public class func validate(_ year: Int, _ month: Int, _ day: Int) throws {
@@ -64,7 +60,7 @@ public class RabByungDay: DayUnit {
             }
         }
 
-        return try Self(m.year, m.monthWithLeap, day)
+        return try Self(m.year, m.monthValue, day)
     }
     
     public var rabByungMonth: RabByungMonth {
@@ -75,8 +71,12 @@ public class RabByungDay: DayUnit {
         isLeap ? -day : day
     }
 
+    public var week: Week {
+        getSolarDay().week
+    }
+
     public override func getName() -> String {
-        (isLeap ? "闰" : "") + Self.NAMES[day - 1]
+        (isLeap ? "闰" : "") + LunarDay.NAMES[day - 1]
     }
 
     public override var description: String {

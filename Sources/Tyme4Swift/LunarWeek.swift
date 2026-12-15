@@ -63,7 +63,7 @@ public class LunarWeek: WeekUnit {
                 d += m.getWeekCount(startIndex)
             }
         }
-        return try Self.fromYm(m.year, m.monthWithLeap, d, startIndex)
+        return try Self.fromYm(m.year, m.monthValue, d, startIndex)
     }
     
     public override func isEqual(_ t: Any?) -> Bool {
@@ -72,7 +72,11 @@ public class LunarWeek: WeekUnit {
         }
         return firstDay == other.firstDay
     }
-    
+
+    public override var hash: Int {
+        firstDay.hash
+    }
+
     /// 本周公历日列表
     public var days: [LunarDay] {
         var l: [LunarDay] = [LunarDay]()

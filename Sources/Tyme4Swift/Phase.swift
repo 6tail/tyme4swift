@@ -13,7 +13,7 @@ public class Phase: LoopTyme {
     required init(lunarYear: Int, lunarMonth: Int, index: Int) throws {
         let m: LunarMonth = try LunarMonth.fromYm(lunarYear, lunarMonth).next(index / Self.NAMES.count)
         self.lunarYear = m.year
-        self.lunarMonth = m.monthWithLeap
+        self.lunarMonth = m.monthValue
         try super.init(Self.NAMES, index, nil)
     }
     
@@ -44,7 +44,7 @@ public class Phase: LoopTyme {
             m = try m.next(i)
         }
 
-        return try Self.fromIndex(m.year, m.monthWithLeap, nextIndex(n))
+        return try Self.fromIndex(m.year, m.monthValue, nextIndex(n))
     }
     
     var startSolarTime: SolarTime {

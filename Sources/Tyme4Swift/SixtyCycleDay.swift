@@ -60,7 +60,7 @@ public class SixtyCycleDay: AbstractTyme {
 
     /// 黄道黑道十二神
     public var twelveStar: TwelveStar {
-        TwelveStar.fromIndex(day.earthBranch.index + (8 - month.earthBranch.index % 6) * 2)
+        TwelveStar.fromDay(month, day)
     }
 
     /// 九星
@@ -70,12 +70,12 @@ public class SixtyCycleDay: AbstractTyme {
 
     /// 太岁方位
     public var jupiterDirection: Direction {
-        sixtyCycle.index % 12 < 6 ? Element.fromIndex(sixtyCycle.index / 12).getDirection() : sixtyCycleMonth.sixtyCycleYear.jupiterDirection
+        Direction.dayJupiter(sixtyCycleMonth.sixtyCycleYear.jupiterDirection, day)
     }
 
     /// 二十八宿
     public var twentyEightStar: TwentyEightStar {
-        TwentyEightStar.fromIndex([10, 18, 26, 6, 14, 22, 2][solarDay.week.index]).next(-7 * day.earthBranch.index)
+        TwentyEightStar.fromDay(day, solarDay.week)
     }
     
     /// 三柱

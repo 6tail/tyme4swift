@@ -79,7 +79,11 @@ public class SolarWeek: WeekUnit {
         }
         return firstDay == other.firstDay
     }
-    
+
+    public override var hash: Int {
+        firstDay.hash
+    }
+
     /// 本周公历日列表
     public var days: [SolarDay] {
         var l: [SolarDay] = [SolarDay]()

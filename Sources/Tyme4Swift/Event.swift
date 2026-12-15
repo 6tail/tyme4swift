@@ -22,7 +22,7 @@ public class Event: AbstractCulture {
     }
 
     public static func fromName(_ name: String) -> Event? {
-        guard let regex: NSRegularExpression = try? NSRegularExpression(pattern: EventManager.formatRegex(name)) else { return nil }
+        guard let regex: NSRegularExpression = try? NSRegularExpression(pattern: EventManager.formatRegex(NSRegularExpression.escapedPattern(for: name))) else { return nil }
         let s: NSString = EventManager.DATA as NSString
         if let match = regex.firstMatch(in: EventManager.DATA, range: NSRange(location: 0, length: s.length)) {
             let data = s.substring(with: match.range(at: 1))
@@ -39,14 +39,14 @@ public class Event: AbstractCulture {
         return getCharIndex(index) - 31
     }
 
-    func getMonth(_ year: Int) -> [Int] {
+    func getMonth(_ year: Int) -> MonthUnit {
         var y = year
         var m = getValue(2)
         if m > 12 {
             m = 1
             y += 1
         }
-        return [y, m]
+        return try! MonthUnit(y, m)
     }
 
     public var type: EventType? {
@@ -68,7 +68,7 @@ public class Event: AbstractCulture {
 
     public static func all() -> [Event] {
         var events: [Event] = []
-        guard let regex: NSRegularExpression = try? NSRegularExpression(pattern: EventManager.formatRegex(".[^@]+")) else { return events }
+        guard let regex: NSRegularExpression = try? NSRegularExpression(pattern: EventManager.formatRegex("[^@]+")) else { return events }
         let s: NSString = EventManager.DATA as NSString
         regex.enumerateMatches(in: EventManager.DATA, range: NSRange(location: 0, length: s.length)) { match, _, _ in
             if let match = match {
@@ -105,15 +105,19 @@ public class Event: AbstractCulture {
 
     private func getSolarDayBySolarDay(_ year: Int) -> SolarDay? {
         let month = getMonth(year)
-        let y = month[0]
-        let m = month[1]
+        let y = month.year
+        let m = month.month
         let d = getValue(3)
         let delay = getValue(4)
         let lastDay: Int = try! SolarMonth.fromYm(y, m).dayCount
         if d > lastDay {
             if delay == 0 { return nil }
             if delay < 0 {
-                return try? SolarDay.fromYmd(y, m, d + delay)
+                let day: Int = d + delay
+                if day > 0 && day <= lastDay {
+                    return try? SolarDay.fromYmd(y, m, day)
+                }
+                return nil
             }
             return try? SolarDay.fromYmd(y, m, lastDay).next(delay)
         }
@@ -122,15 +126,19 @@ public class Event: AbstractCulture {
 
     private func getSolarDayByLunarDay(_ year: Int) -> SolarDay? {
         let month = getMonth(year)
-        let y = month[0]
-        let m = month[1]
+        let y = month.year
+        let m = month.month
         let d = getValue(3)
         let delay = getValue(4)
         let lastDay: Int = try! LunarMonth.fromYm(y, m).dayCount
         if d > lastDay {
             if delay == 0 { return nil }
             if delay < 0 {
-                return try? LunarDay.fromYmd(y, m, d + delay).getSolarDay()
+                let day: Int = d + delay
+                if day > 0 && day <= lastDay {
+                    return try? LunarDay.fromYmd(y, m, day).getSolarDay()
+                }
+                return nil
             }
             return try? LunarDay.fromYmd(y, m, lastDay).getSolarDay().next(delay)
         }

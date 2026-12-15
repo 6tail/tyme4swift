@@ -25,6 +25,10 @@ public class HijriDay: DayUnit {
         try! HijriMonth.fromYm(year, month)
     }
 
+    public var week: Week {
+        getJulianDay().week
+    }
+
     public override func getName() -> String {
         Self.NAMES[day - 1]
     }

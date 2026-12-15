@@ -76,7 +76,7 @@ public class SolarTime: SecondUnit {
     /// 月相
     public var phase: Phase {
         let month: LunarMonth = try! getLunarHour().lunarDay.lunarMonth.next(1)
-        var p: Phase = try! Phase.fromIndex(month.year, month.monthWithLeap, 0)
+        var p: Phase = try! Phase.fromIndex(month.year, month.monthValue, 0)
         while p.solarTime.isAfter(self) {
             p = try! p.next(-1)
         }

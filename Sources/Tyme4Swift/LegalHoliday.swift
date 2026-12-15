@@ -33,16 +33,19 @@ public class LegalHoliday: AbstractTyme {
         }
     }
 
+    private func findData(_ year: Int) -> [String] {
+        getMatches(pattern: String(format: "%04d\\d{4}[0-1][0-8][\\+\\-]\\d{2}", year))
+    }
+
     public override func next(_ n: Int) -> Self? {
         if n == 0 {
             return Self.fromYmd(day.year, day.month, day.day)
         }
         let today: String = String(format: "%04d%02d%02d", day.year, day.month, day.day)
-        var matches: [String] = getMatches(pattern: String(format: "%04d\\d{4}[0-1][0-8][\\+\\-]\\d{2}", day.year))
-        var data: [String] = matches.map { $0 }
+        var data: [String] = findData(day.year)
         var index: Int = -1
         var size: Int = data.count
-        for i in 0 ..< size {
+        for i in 0..<size {
             if data[i].hasPrefix(today) {
                 index = i
                 break
@@ -53,46 +56,19 @@ public class LegalHoliday: AbstractTyme {
         }
         index += n
         var y: Int = day.year
-        if n > 0 {
-            while index >= size {
+        while index >= size || index < 0 {
+            if index >= size {
                 index -= size
                 y += 1
-                data.removeAll()
-                matches = getMatches(pattern: String(format: "%04d\\d{4}[0-1][0-8][\\+\\-]\\d{2}", y))
-                data.append(contentsOf: matches)
-                size = data.count
-                if size < 1 {
-                    return nil
-                }
-            }
-        } else {
-            while index < 0 {
+            } else {
                 y -= 1
-                data.removeAll()
-                matches = getMatches(pattern: String(format: "%04d\\d{4}[0-1][0-8][\\+\\-]\\d{2}", y))
-                data.append(contentsOf: matches)
-                size = data.count
-                if size < 1 {
-                    return nil
-                }
-                index += size
             }
-        }
-        let forward: Bool = n > 0
-        let add: Int = forward ? 1 : -1
-        while forward ? index >= size : index < 0 {
-            if forward {
-                index -= size
-            }
-            y += add
-            data.removeAll()
-            matches = getMatches(pattern: String(format: "%04d\\d{4}[0-1][0-8][\\+\\-]\\d{2}", y))
-            data.append(contentsOf: matches)
+            data = findData(y)
             size = data.count
             if size < 1 {
                 return nil
             }
-            if !forward {
+            if index < 0 {
                 index += size
             }
         }

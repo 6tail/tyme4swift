@@ -1,7 +1,7 @@
 import Foundation
 
 /// 农历年
-public class LunarYear: YearUnit {
+public class LunarYear: AbstractTraditionalYear {
     private static let lock: NSLock = NSLock()
     static var LEAP: [[Int]] = {
         lock.lock()
@@ -67,22 +67,35 @@ public class LunarYear: YearUnit {
         return n
     }
 
-    /// 月数
-    public var monthCount: Int {
-        leapMonth < 1 ? 12 : 13
-    }
-
     /// 闰月数字，1代表闰1月，0代表无闰月
-    public var leapMonth: Int {
+    public override var leapMonth: Int {
         if year == -1 {
             return 11
         }
         for i: Int in 0..<Self.LEAP.count {
-            if Self.LEAP[i].contains(year) {
+            if Self.containsYear(Self.LEAP[i], year) {
                 return i + 1
             }
         }
         return 0
+    }
+
+    private class func containsYear(_ years: [Int], _ year: Int) -> Bool {
+        var lo: Int = 0
+        var hi: Int = years.count - 1
+        while lo <= hi {
+            let mid: Int = (lo + hi) / 2
+            let v: Int = years[mid]
+            if v == year {
+                return true
+            }
+            if v < year {
+                lo = mid + 1
+            } else {
+                hi = mid - 1
+            }
+        }
+        return false
     }
 
     /// 干支

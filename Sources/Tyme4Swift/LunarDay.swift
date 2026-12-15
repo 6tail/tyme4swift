@@ -79,7 +79,7 @@ public class LunarDay: DayUnit {
 
     /// 太岁方位
     public var jupiterDirection: Direction {
-        sixtyCycle.index % 12 < 6 ? Element.fromIndex(sixtyCycle.index / 12).getDirection() : lunarMonth.lunarYear.jupiterDirection
+        Direction.dayJupiter(lunarMonth.lunarYear.jupiterDirection, sixtyCycle)
     }
 
     /// 六曜
@@ -99,7 +99,7 @@ public class LunarDay: DayUnit {
 
     /// 二十八宿
     public var twentyEightStar: TwentyEightStar {
-        TwentyEightStar.fromIndex([10, 18, 26, 6, 14, 22, 2][getSolarDay().week.index]).next(-7 * sixtyCycle.earthBranch.index)
+        TwentyEightStar.fromDay(sixtyCycle, getSolarDay().week)
     }
 
     /// 小六壬
@@ -146,7 +146,7 @@ public class LunarDay: DayUnit {
     public var phaseDay: PhaseDay {
         let today: SolarDay = getSolarDay()
         let m: LunarMonth = try! lunarMonth.next(1)
-        var p: Phase = try! Phase.fromIndex(m.year, m.monthWithLeap, 0)
+        var p: Phase = try! Phase.fromIndex(m.year, m.monthValue, 0)
         var d: SolarDay = p.solarDay
         while d.isAfter(today) {
             p = try! p.next(-1)

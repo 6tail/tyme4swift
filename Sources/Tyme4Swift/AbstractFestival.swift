@@ -21,6 +21,11 @@ public class AbstractFestival: AbstractTyme {
         event.getName()
     }
 
+    static func buildEvent(_ names: [String], _ data: String, _ index: Int) -> Event {
+        let start = index * 8
+        return try! Event(names[index], "@" + String(data[data.index(data.startIndex, offsetBy: start)..<data.index(data.startIndex, offsetBy: start + 8)]))
+    }
+
     public override var description: String {
         "\(getDay()) \(getName())"
     }

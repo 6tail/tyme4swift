@@ -17,7 +17,16 @@ public class Direction: LoopTyme {
     public class func fromName(_ name: String) throws -> Self {
         try Self(name: name)
     }
-    
+
+    public class func monthJupiter(_ month: SixtyCycle) -> Direction {
+        let n: Int = [7, -1, 1, 3][month.earthBranch.next(-2).index % 4]
+        return n == -1 ? month.heavenStem.direction : Direction.fromIndex(n)
+    }
+
+    public class func dayJupiter(_ yearJupiter: Direction, _ day: SixtyCycle) -> Direction {
+        day.index % 12 < 6 ? Element.fromIndex(day.index / 12).getDirection() : yearJupiter
+    }
+
     public override func next(_ n: Int) -> Self {
         Self.fromIndex(nextIndex(n))
     }

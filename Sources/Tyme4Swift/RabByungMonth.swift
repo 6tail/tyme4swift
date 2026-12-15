@@ -75,10 +75,15 @@ public class RabByungMonth: MonthUnit {
         try! RabByungYear.fromYear(year)
     }
 
-    public var monthWithLeap: Int {
+    public var monthValue: Int {
         isLeap ? -month : month
     }
-    
+
+    @available(*, deprecated, renamed: "monthValue")
+    public var monthWithLeap: Int {
+        monthValue
+    }
+
     public var indexInYear: Int {
         var index: Int = month - 1
         if isLeap {
@@ -106,7 +111,7 @@ public class RabByungMonth: MonthUnit {
 
     public override func next(_ n: Int) throws -> Self {
         if n == 0 {
-            return try Self.fromYm(year, monthWithLeap)
+            return try Self.fromYm(year, monthValue)
         }
 
         var m: Int = indexInYear + 1 + n
@@ -141,7 +146,7 @@ public class RabByungMonth: MonthUnit {
     }
 
     public var firstDay: RabByungDay {
-        try! RabByungDay(year, monthWithLeap, 1)
+        try! RabByungDay(year, monthValue, 1)
     }
 
     public var dayCount: Int {
@@ -152,7 +157,7 @@ public class RabByungMonth: MonthUnit {
         var l: [RabByungDay] = []
         let missDaysSet: Set = Set(missDays)
         let leapDaysSet: Set = Set(leapDays)
-        let m: Int = monthWithLeap
+        let m: Int = monthValue
         for i in 1 ... 30 {
             if missDaysSet.contains(i) {
                 continue

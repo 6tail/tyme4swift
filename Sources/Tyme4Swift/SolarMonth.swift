@@ -63,7 +63,7 @@ public class SolarMonth: MonthUnit {
     
     /// 周数
     public func getWeekCount(_ start: Int) -> Int {
-        Int(ceil(Double(indexOf(try! SolarDay.fromYmd(year, month, 1).week.index - start, 7) + dayCount) / 7.0))
+        (indexOf(try! SolarDay.fromYmd(year, month, 1).week.index - start, 7) + dayCount + 6) / 7
     }
     
     /// 本月的公历周列表
@@ -84,6 +84,15 @@ public class SolarMonth: MonthUnit {
     /// 本月的公历日列表
     public var days: [SolarDay] {
         var l: [SolarDay] = [SolarDay]()
+        if 1582 == year && 10 == month {
+            for i: Int in (1...4) {
+                l.append(try! SolarDay.fromYmd(year, month, i))
+            }
+            for i: Int in (15...31) {
+                l.append(try! SolarDay.fromYmd(year, month, i))
+            }
+            return l
+        }
         for i: Int in (1...dayCount) {
             l.append(try! SolarDay.fromYmd(year, month, i))
         }

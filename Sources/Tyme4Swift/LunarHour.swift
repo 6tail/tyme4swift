@@ -62,7 +62,7 @@ public class LunarHour: SecondUnit {
 
     /// 黄道黑道十二神
     public var twelveStar: TwelveStar {
-        TwelveStar.fromIndex(sixtyCycle.earthBranch.index + (8 - getSixtyCycleHour().day.earthBranch.index % 6) * 2)
+        TwelveStar.fromHour(getSixtyCycleHour().day, sixtyCycle)
     }
 
     /// 九星

@@ -12,8 +12,7 @@ public class LunarFestival: AbstractFestival {
     public class func fromYmd(_ year: Int, _ month: Int, _ day: Int) -> Self? {
         let d = try! LunarDay.fromYmd(year, month, day)
         for i in 0..<NAMES.count {
-            let start = i * 8
-            let e = try! Event(NAMES[i], "@" + String(DATA[DATA.index(DATA.startIndex, offsetBy: start)..<DATA.index(DATA.startIndex, offsetBy: start+8)]))
+            let e = Self.buildEvent(NAMES, DATA, i)
             switch e.type {
             case .LUNAR_DAY:
                 let offset = e.getValue(5)
@@ -24,7 +23,7 @@ public class LunarFestival: AbstractFestival {
                 } else {
                     let m = e.getMonth(d.year)
                     let next = try! d.next(-offset)
-                    if next.year == m[0] && next.month == m[1] && next.day == e.getValue(3) {
+                    if next.year == m.year && next.month == m.month && next.day == e.getValue(3) {
                         return Self(i, e, d)
                     }
                 }
@@ -42,12 +41,11 @@ public class LunarFestival: AbstractFestival {
 
     public class func fromIndex(_ year: Int, _ index: Int) -> Self? {
         guard index >= 0 && index < NAMES.count else { return nil }
-        let start = index * 8
-        let e = try! Event(NAMES[index], "@" + String(DATA[DATA.index(DATA.startIndex, offsetBy: start)..<DATA.index(DATA.startIndex, offsetBy: start+8)]))
+        let e = Self.buildEvent(NAMES, DATA, index)
         switch e.type {
         case .LUNAR_DAY:
             let m = e.getMonth(year)
-            let d = try! LunarDay.fromYmd(m[0], m[1], e.getValue(3))
+            let d = try! LunarDay.fromYmd(m.year, m.month, e.getValue(3))
             let offset = e.getValue(5)
             return Self(index, e, offset == 0 ? d : try! d.next(offset))
         case .TERM_DAY:

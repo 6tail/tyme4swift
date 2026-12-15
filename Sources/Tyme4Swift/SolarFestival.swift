@@ -12,8 +12,7 @@ public class SolarFestival: AbstractFestival {
     public class func fromYmd(_ year: Int, _ month: Int, _ day: Int) -> Self? {
         let d = try! SolarDay.fromYmd(year, month, day)
         for i in 0..<NAMES.count {
-            let start = i * 8
-            let e = try! Event(NAMES[i], "@" + String(DATA[DATA.index(DATA.startIndex, offsetBy: start)..<DATA.index(DATA.startIndex, offsetBy: start+8)]))
+            let e = Self.buildEvent(NAMES, DATA, i)
             if d.year >= e.startYear && d.month == e.getValue(2) && d.day == e.getValue(3) {
                 return Self(i, e, d)
             }
@@ -23,8 +22,7 @@ public class SolarFestival: AbstractFestival {
 
     public class func fromIndex(_ year: Int, _ index: Int) -> Self? {
         guard index >= 0 && index < NAMES.count else { return nil }
-        let start = index * 8
-        let e = try! Event(NAMES[index], "@" + String(DATA[DATA.index(DATA.startIndex, offsetBy: start)..<DATA.index(DATA.startIndex, offsetBy: start+8)]))
+        let e = Self.buildEvent(NAMES, DATA, index)
         guard year >= e.startYear else { return nil }
         return Self(index, e, try! SolarDay.fromYmd(year, e.getValue(2), e.getValue(3)))
     }

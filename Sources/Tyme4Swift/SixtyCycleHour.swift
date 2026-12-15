@@ -33,7 +33,7 @@ public class SixtyCycleHour: AbstractTyme {
 
         let term: SolarTerm = solarTime.term
         var index: Int = term.index - 3
-        if index < 0 && term.julianDay.getSolarTime().isAfter(SolarTerm.fromIndex(solarYear, 3).julianDay.getSolarTime()) {
+        if index < 0 && term.julianDay.getSolarTime().isAfter(springSolarTime) {
             index += 24
         }
         let d: SixtyCycle = lunarDay.sixtyCycle
@@ -74,7 +74,7 @@ public class SixtyCycleHour: AbstractTyme {
 
     /// 黄道黑道十二神
     public var twelveStar: TwelveStar {
-        TwelveStar.fromIndex(hour.earthBranch.index + (8 - day.earthBranch.index % 6) * 2)
+        TwelveStar.fromHour(day, hour)
     }
 
     /// 九星
