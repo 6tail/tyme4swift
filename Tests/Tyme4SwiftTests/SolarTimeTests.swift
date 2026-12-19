@@ -14,4 +14,9 @@ final class SolarTimeTests: XCTestCase {
         XCTAssertEqual("13:05:20", time.getName())
         XCTAssertEqual("14:06:01", try time.next(3641).getName())
     }
+
+    func test2() throws {
+        let time = try SolarTime.fromYmdHms(1883, 10, 8, 23, 30, 0)
+        XCTAssertEqual("寒露", time.term.getName())
+    }
 }

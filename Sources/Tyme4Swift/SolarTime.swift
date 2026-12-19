@@ -56,9 +56,17 @@ public class SolarTime: SecondUnit {
 
     /// 节气
     public var term: SolarTerm {
-        var term: SolarTerm = solarDay.term
-        if isBefore(term.julianDay.getSolarTime()) {
-            term = term.next(-1)
+        let term: SolarTerm = solarDay.term
+        let precise: JulianDay = term.julianDay
+        if isBefore(precise.getSolarTime()) {
+            return term.next(-1)
+        }
+        let current: Double = getJulianDay().day
+        if current >= precise.day + 14 {
+            let next: SolarTerm = term.next(1)
+            if current >= next.julianDay.day {
+                return next
+            }
         }
         return term
     }
